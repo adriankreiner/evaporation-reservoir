@@ -62,6 +62,7 @@ files:                        # {reservoir}: its label and id, gdw1642; {root}, 
   hypsometry: "{output}/{reservoir}/hypsometry_{reservoir}.csv"                    # area and volume by level
   icesat2_metrics: "{output}/{reservoir}/icesat2_metrics_{reservoir}.csv"          # error of the water levels
   status: "{output}/passport_status.csv"                                           # one row per reservoir
+  errors: "{output}/errors.log"                                                    # every error in full
   # the working files, by the step that writes them
   cache: "{root}/{reservoir}/cache"                                        # 1: the scene tables as downloaded
   masks: "{root}/{reservoir}/masks"                                        # 1: <date>.tif, water and clear pixels

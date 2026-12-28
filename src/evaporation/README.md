@@ -89,7 +89,8 @@ scenes are used until June 2026. If the period ends later, move this date too, f
 `landsat: {window: {end: 2026-09-30}}` under `evaporation`.
 
 If there is a mistake in the study file, the command stops and tells you where it is. If one reservoir fails, the
-others still run.
+others still run. The command prints the reason in one line and adds the full error to
+`output/evaporation/errors.log`. Send this file when you report a problem.
 
 ## Output
 

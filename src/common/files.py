@@ -1,8 +1,11 @@
 """Files: the paths of the settings, files that are written whole, a lock for a file that several processes
-add to, and the MD5 of a file."""
+add to, the error file of a module, and the MD5 of a file."""
 
 import hashlib
 import os
+import platform
+import sys
+import traceback
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -11,6 +14,8 @@ from pathlib import Path
 import pandas as pd
 import yaml
 from filelock import FileLock
+
+from common import __version__
 
 
 def resolve(path: str) -> Path:
@@ -63,6 +68,19 @@ def locked(path: Path) -> Iterator[None]:
     path.parent.mkdir(parents=True, exist_ok=True)
     with FileLock(path.with_name(f"{path.name}.lock")):
         yield
+
+
+def record_error(path: Path, line: str) -> None:
+    """Add the error that is being handled to the error file `path`: the time, the command, the versions of
+    the tool, of Python and of the system, `line` as it was printed and the traceback, which names the file
+    and the line of the code where the error arose. An error file that cannot be written stops nothing."""
+    command = " ".join([Path(sys.argv[0]).name, *sys.argv[1:]])
+    versions = f"version {__version__}, Python {platform.python_version()}, {platform.platform()}"
+    try:
+        with locked(path), path.open("a", encoding="utf-8") as file:
+            file.write(f"{utc_now()}  {command}  ({versions})\n{line}\n{traceback.format_exc()}\n")
+    except OSError as error:
+        print(f"[errors] {shown(path)} is not written: {error}")
 
 
 def read_csv(path: Path) -> pd.DataFrame:

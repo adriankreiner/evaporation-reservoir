@@ -97,3 +97,4 @@ files:                      # {reservoir}: its label and id, gdw1642; {root}, {o
   run_record: "{output}/{reservoir}/{run}/run.yaml"                 # settings, inputs and code of the run
   reservoir_monthly: "{combined}/reservoir_monthly.csv"             # reservoir passport and evaporation of every run
   runs: "{combined}/runs.csv"                                       # one row per reservoir and run
+  errors: "{output}/errors.log"                                     # every error in full

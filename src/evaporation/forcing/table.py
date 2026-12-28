@@ -12,7 +12,7 @@ from typing import NamedTuple
 
 import pandas as pd
 
-from common.files import shown, write_csv
+from common.files import record_error, shown, write_csv
 from common.reservoirs import reservoir_keys
 from evaporation.forcing import era5, landsat, wapor
 from evaporation.models.model_list import MODELS
@@ -26,7 +26,7 @@ class Forcing(NamedTuple):
 
     table: pd.DataFrame  # the columns of the sources, one row per month simulated
     origin: dict[str, dict[str, object]]  # where the columns of each source come from
-    problems: dict[str, str]  # why a source has none
+    problems: dict[str, Exception]  # the error of a source that has none
 
 
 def columns_read(run: Run) -> list[str]:
@@ -52,7 +52,9 @@ def download(settings: Settings, needed: dict[int, list[str]]) -> None:
             try:
                 source.download(settings, reservoir_ids)
             except Exception as error:
-                print(f"[download] {name}: FAILED: {error}")
+                failure = f"[download] {name}: FAILED: {error}"
+                print(failure)
+                record_error(data_file(settings, "errors"), failure)
 
 
 def write_table(settings: Settings, reservoir_id: int) -> Forcing:
@@ -63,7 +65,7 @@ def write_table(settings: Settings, reservoir_id: int) -> Forcing:
         try:
             columns, about = source.monthly(settings, reservoir_id)
         except Exception as error:
-            problems[name] = f"{name}: {error}"
+            problems[name] = error
         else:
             parts.append(columns)
             origin[name] = {"columns": list(columns), **about}
@@ -73,7 +75,7 @@ def write_table(settings: Settings, reservoir_id: int) -> Forcing:
     try:
         write_csv(keys.join(table), data_file(settings, "forcing", reservoir_id))
     except OSError as error:  # a full disk must not stop the other reservoirs
-        problems = dict.fromkeys(SOURCES, f"the forcing table is not written: {error}")
+        problems = dict.fromkeys(SOURCES, OSError(f"the forcing table is not written: {error}"))
     return Forcing(table, origin, problems)
 
 
@@ -83,9 +85,10 @@ def run_forcing(forcing: Forcing, run: Run, reservoir_id: int) -> tuple[pd.DataF
     if run.forcing:
         return own_table(run, reservoir_id).reindex(forcing.table.index), {shown(run.forcing): {}}
     names = sources_needed(run)
-    lacking = [forcing.problems[name] for name in names if name in forcing.problems]
+    lacking = {name: forcing.problems[name] for name in names if name in forcing.problems}
     if lacking:
-        raise ValueError("; ".join(lacking))
+        reasons = "; ".join(f"{name}: {error}" for name, error in lacking.items())
+        raise ValueError(reasons) from next(iter(lacking.values()))  # the error file shows the first
     return forcing.table[columns_read(run)], {name: forcing.origin[name] for name in names}
 
 

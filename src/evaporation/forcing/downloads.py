@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from common.files import file_md5, locked, shown, utc_now, write_csv, written_whole
+from common.files import file_md5, locked, record_error, shown, utc_now, write_csv, written_whole
 from evaporation.settings import Settings, data_file
 
 COLUMNS = ["file", "dataset", "version", "first", "last", "request", "downloaded", "md5"]
@@ -62,7 +62,9 @@ def is_current(settings: Settings, known: pd.DataFrame, path: Path, request: Req
     return same and covers and row["md5"] == file_md5(path)
 
 
-def fetch_each(source: str, units: Iterable[object], fetch: Callable[..., str], at_once: int = 1) -> None:
+def fetch_each(
+    settings: Settings, source: str, units: Iterable[object], fetch: Callable[..., str], at_once: int = 1
+) -> None:
     """Fetch every unit (a year, a month, a reservoir), `at_once` of them side by side, with one printed line
     each in their order: `fetch(unit)` stores the files and returns what the line says. One that fails does
     not stop the others: the reservoirs that need it stop later, at the missing file."""
@@ -71,7 +73,9 @@ def fetch_each(source: str, units: Iterable[object], fetch: Callable[..., str], 
         try:
             return f"[download] {source} {unit}: {fetch(unit)}"
         except Exception as error:
-            return f"[download] {source} {unit}: FAILED: {error}"
+            failure = f"[download] {source} {unit}: FAILED: {error}"
+            record_error(data_file(settings, "errors"), failure)
+            return failure
 
     with ThreadPoolExecutor(at_once) as pool:
         for text in pool.map(line, units):

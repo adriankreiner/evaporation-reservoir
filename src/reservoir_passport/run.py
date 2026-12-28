@@ -12,7 +12,8 @@ Name the study file with --config <file>, or once with `export RESERVOIR_STUDY=<
 The steps: swop (water in every Sentinel-2 scene), icesat2 (elevations of ICESat-2), bathymetry, time_series
 (area, level and storage of every scene), postprocessing (per day, dekad and month), icesat2_check (the levels
 against ICESat-2). The first two download what is missing. A step that fails ends its reservoir, the others go
-on; the exit code is then 1. A bathymetry that is rejected is a result, no failure.
+on; the exit code is then 1, and errors.log in the output folder holds the full error. A bathymetry that is
+rejected is a result, no failure.
 """
 
 import argparse
@@ -26,7 +27,7 @@ import pandas as pd
 from common import gee
 from common.cli import command_parser, run_command
 from common.config import use_study
-from common.files import locked, read_csv, shown, write_csv
+from common.files import locked, read_csv, record_error, shown, write_csv
 from common.passport import monthly_table, passport_file, swop_period
 from common.rasters import read_band
 from common.reservoirs import (
@@ -85,7 +86,8 @@ def make_passport(
 
     Returns the monthly table: water area (km²), water level (m above sea level) and active storage (million
     m³), indexed by the month. The step `postprocessing` makes it, so a call without this step returns None.
-    A step that fails ends its reservoir and the others go on; at the end an error names every failure."""
+    A step that fails ends its reservoir and the others go on; at the end an error names every failure and
+    the file that holds them in full."""
     use_study(study_file)
     reservoir_ids = list(chosen_reservoirs(reservoir_ids).index)
     # of all of them first: a mistake stops the call here, not after an hour of downloads
@@ -96,7 +98,8 @@ def make_passport(
     failures = [run_reservoir(key, settings[key], steps) for key in reservoir_ids]
     print(f"[status] {write_status(reservoir_ids)}")
     if any(failures):
-        raise RuntimeError("\n".join(filter(None, failures)))
+        errors = shown(passport_file(reservoir_ids[0], "errors"))  # one file for all reservoirs
+        raise RuntimeError("\n".join([*filter(None, failures), f"[errors] each error in full: {errors}"]))
     if "postprocessing" not in steps:
         return None
     return pd.concat([monthly_table(reservoir_id) for reservoir_id in reservoir_ids])
@@ -167,6 +170,7 @@ def run_reservoir(reservoir_id: int, settings: Settings, steps: dict[str, Step])
             reason = str(error) or type(error).__name__
             failure = f"[{name}] {reservoir_label(reservoir_id)}: FAILED: {reason}"
             print(failure)
+            record_error(passport_file(reservoir_id, "errors"), failure)
             return failure
     return ""
 

@@ -100,7 +100,7 @@ def download(settings: Settings, reservoir_ids: list[int]) -> None:
         downloads.store(settings, {path: scenes.to_csv(index=False).encode()}, requests[name], VERSION)
         return f"{len(scenes)} scenes"
 
-    downloads.fetch_each("landsat", missing, fetch)
+    downloads.fetch_each(settings, "landsat", missing, fetch)
 
 
 def scenes_request(settings: Settings, reservoir: Reservoir) -> downloads.Request:

@@ -20,6 +20,7 @@ from numpy.typing import ArrayLike
 from rasterio.transform import Affine
 
 from common import gee
+from common.files import record_error
 from common.reservoirs import CRS, reservoir_label
 from evaporation.forcing import albedo, downloads
 from evaporation.forcing.grid_weights import grid_cell_weights, reservoir_extent
@@ -53,7 +54,7 @@ type Cell = tuple[float, float]  # longitude and latitude of the centre
 
 def download(settings: Settings, reservoir_ids: list[int]) -> None:
     """The hours of every cell of the reservoirs that are not on disk, over the months simulated."""
-    cells = all_cells(reservoir_ids)
+    cells = all_cells(settings, reservoir_ids)
     known, missing = downloads.records(settings), {}
     for year in sorted(set(settings.simulated_months.year)):
         request = year_request(settings, year)
@@ -81,10 +82,10 @@ def download(settings: Settings, reservoir_ids: list[int]) -> None:
         downloads.store(settings, contents, request, version)
         return f"{len(contents)} cell(s) to {request.last}"
 
-    downloads.fetch_each("era5", missing, fetch)
+    downloads.fetch_each(settings, "era5", missing, fetch)
 
 
-def all_cells(reservoir_ids: list[int]) -> list[Cell]:
+def all_cells(settings: Settings, reservoir_ids: list[int]) -> list[Cell]:
     """The cells of all these reservoirs, each once. One whose outline is missing or damaged does not stop the
     others."""
     cells = set()
@@ -92,7 +93,9 @@ def all_cells(reservoir_ids: list[int]) -> list[Cell]:
         try:
             cells |= set(reservoir_cells(reservoir_id).index)
         except Exception as error:  # a damaged file raises an error of its reader
-            print(f"[download] era5 {reservoir_label(reservoir_id)}: FAILED: {error}")
+            failure = f"[download] era5 {reservoir_label(reservoir_id)}: FAILED: {error}"
+            print(failure)
+            record_error(data_file(settings, "errors"), failure)
     return sorted(cells)
 
 

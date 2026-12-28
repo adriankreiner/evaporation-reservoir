@@ -81,7 +81,8 @@ The notebook [reservoir_passport_example.ipynb](../../notebook/reservoir_passpor
 six steps with the example and shows how to check the result of each.
 
 If there is a mistake in the study file, the command stops and tells you where it is. If one reservoir fails, the
-others still run.
+others still run. The command prints the reason in one line and adds the full error to
+`output/reservoir_passport/errors.log`. Send this file when you report a problem.
 
 ## Output
 

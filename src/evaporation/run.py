@@ -10,7 +10,7 @@ reservoir passport first (reservoir-passport <id>).
 
 A call downloads what is missing, writes the forcing table of each reservoir and the files of each run, and
 then the tables of all reservoirs together. A reservoir that fails does not stop the others; the exit code is
-then 1.
+then 1, and errors.log in the output folder holds the full error.
 """
 
 import argparse
@@ -22,7 +22,7 @@ import pandas as pd
 
 from common.cli import command_parser, run_command
 from common.config import use_study
-from common.files import locked, shown
+from common.files import locked, record_error, shown
 from common.passport import passport_file
 from common.reservoirs import Reservoir, chosen_reservoirs, load_reservoir, reservoir_label
 from common.versions import code_version
@@ -47,16 +47,17 @@ def calculate_evaporation(
 
     Returns the monthly results of each run, one below the other and indexed by the month: the rate
     `evap_mm_day` (mm/day), the volume `evap_mcm` (million m³) and the other columns of results.csv. A run
-    that fails does not stop the others; at the end an error names every failure."""
+    that fails does not stop the others; at the end an error names every failure and the file that holds
+    them in full."""
     use_study(study_file)
     settings, reservoirs = load_settings(), chosen_reservoirs(reservoir_ids)
     chosen = chosen_runs(settings, run)
     for each in chosen:
         outputs.check_same_settings(settings, each, list(reservoirs.index))
-    planned, failures = planned_runs(settings, chosen, reservoirs["area_km2"])
+    planned, missing = planned_runs(settings, chosen, reservoirs["area_km2"])
     if not offline:
         table.download(settings, {key: table.sources_needed(*runs) for key, runs in planned.items()})
-    tables, code = [], code_version(PACKAGES)
+    tables, failures, code = [], [], code_version(PACKAGES)
     for reservoir_id, runs in planned.items():
         with locked(data_file(settings, "forcing", reservoir_id)):  # another call at this reservoir waits
             done, failed = run_reservoir(settings, runs, reservoir_id, code)
@@ -64,7 +65,9 @@ def calculate_evaporation(
         failures += failed
     outputs.write_combined(settings)
     if failures:
-        raise RuntimeError("\n".join(failures))
+        failures.append(f"[errors] each error in full: {shown(data_file(settings, 'errors'))}")
+    if missing or failures:
+        raise RuntimeError("\n".join(missing + failures))
     return pd.concat(tables)
 
 
@@ -162,6 +165,7 @@ def run_reservoir(
             reason = str(error) or type(error).__name__
             failures.append(f"{label}: FAILED: {reason}")
             print(failures[-1])
+            record_error(data_file(settings, "errors"), failures[-1])
             try:
                 outputs.write_failure(settings, run, reservoir_id, reason, code)
             except (OSError, ValueError) as error:  # a full disk must not stop the other reservoirs

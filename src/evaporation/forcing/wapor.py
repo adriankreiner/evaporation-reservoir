@@ -48,7 +48,7 @@ def download(settings: Settings, reservoir_ids: list[int]) -> None:
         downloads.store(settings, {month_file(settings, month): content}, requests_of[month], version)
         return f"{len(content) / 1e6:.1f} MB"
 
-    downloads.fetch_each("wapor_ret", missing, fetch, REQUESTS_AT_ONCE)
+    downloads.fetch_each(settings, "wapor_ret", missing, fetch, REQUESTS_AT_ONCE)
 
 
 def month_file(settings: Settings, month: str) -> Path:
