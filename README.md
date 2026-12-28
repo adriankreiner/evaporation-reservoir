@@ -129,11 +129,14 @@ All other settings have defaults for the
 
 ## For developers
 
-This section is only for those who edit the Python code of the tool. It has no tests, so check a change in two steps:
+This section is only for those who edit the Python code of the tool. It has no tests, so check a change in these steps:
 
 1. `ruff check . && ruff format --check .` looks for mistakes and for a uniform layout of the code, without running it.
 2. `reservoir-passport 1642 --offline` and `reservoir-evaporation 1642 --offline` run the example again from the data on
    disk, in about a minute. They must print the same numbers as before your change, unless you meant to change a result.
+3. Steps 1 and 2 do not run the code that downloads. After a change to it, rename the folders `data/reservoir_passport`,
+   `data/evaporation` and `output`, then run the example without `--offline`, as the first time. It must give about the
+   numbers of [Run the example](#run-the-example).
 
 ## Licence
 
