@@ -111,7 +111,7 @@ The results are saved in `output/reservoir_passport/gdw1642/` and `output/evapor
    reservoirs:
      file: data/my_reservoirs.gpkg   # your polygon file
      id_field: id                    # its column with the id of each reservoir
-     label: mine                     # a short name for this file: the folders are named mine12
+     label: mine                     # a name you choose: the folders are named mine12 (in the example gdw1642)
      ids: [12, 57]                   # the reservoirs to run, from step 2
    ```
 
