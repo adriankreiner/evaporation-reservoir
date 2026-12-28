@@ -54,7 +54,7 @@ account and a free [NASA Earthdata login](https://urs.earthdata.nasa.gov/users/n
    ```
 
    Write the id of your Google Earth Engine project after `GEE_PROJECT=`, and your NASA login after
-   `EARTHDATA_USERNAME=` and `EARTHDATA_PASSWORD=`. The file stays on your computer and is never committed.
+   `EARTHDATA_USERNAME=` and `EARTHDATA_PASSWORD=`. 
 
 5. Check the installation. This prints the reservoir of the example and needs no login:
 
