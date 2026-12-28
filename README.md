@@ -54,7 +54,7 @@ account and a free [NASA Earthdata login](https://urs.earthdata.nasa.gov/users/n
    ```
 
    Write the id of your Google Earth Engine project after `GEE_PROJECT=`, and your NASA login after
-   `EARTHDATA_USERNAME=` and `EARTHDATA_PASSWORD=`. 
+   `EARTHDATA_USERNAME=` and `EARTHDATA_PASSWORD=`.
 
 5. Check the installation. This prints the reservoir of the example and needs no login:
 
@@ -62,7 +62,8 @@ account and a free [NASA Earthdata login](https://urs.earthdata.nasa.gov/users/n
    reservoir-passport --list --config config/study_example.yaml
    ```
 
-To get the exact package versions of `uv.lock`, use `uv sync --extra dev` in place of the `pip` line.
+If you use `uv` instead of `pip`, the line `uv sync --extra dev` installs every package in exactly the version listed in
+`uv.lock`.
 
 On Windows, use PowerShell. Two commands of this guide are different there:
 
@@ -76,8 +77,8 @@ If PowerShell does not allow the script, first run
 
 ## Run the example
 
-The example is Al Massira in Morocco (id 1642). Two notebooks run it in Python, step by step, first the
-[reservoir passport](notebook/reservoir_passport_example.ipynb) and then the
+The example is Al Massira in Morocco (id 1642). Two notebooks run it step by step: first the
+[reservoir passport](notebook/reservoir_passport_example.ipynb), then the
 [evaporation](notebook/evaporation_example.ipynb). Open them in VS Code, or in JupyterLab after
 `pip install jupyterlab`.
 
@@ -105,6 +106,15 @@ The results are saved in `output/reservoir_passport/gdw1642/` and `output/evapor
 1. Copy [config/study_example.yaml](config/study_example.yaml). Under `reservoirs`, enter your polygon file (GeoPackage,
    shapefile or GeoJSON), a `label` of its own and the names of its columns. Only a column with an id in whole numbers
    is required. Leave out the others if your file does not have them.
+
+   ```yaml
+   reservoirs:
+     file: data/my_reservoirs.gpkg   # your polygon file
+     id_field: id                    # its column with the id of each reservoir
+     label: mine                     # a short name for this file: the folders are named mine12
+     ids: [12, 57]                   # the reservoirs to run, from step 2
+   ```
+
 2. Run `export RESERVOIR_STUDY=<your file>` and then `reservoir-passport --list`, which prints the reservoirs with their
    ids. Enter the ones you want under `ids`, and set the periods.
 3. Run `reservoir-passport` and `reservoir-evaporation`. Without an id they take all reservoirs under `ids`.
