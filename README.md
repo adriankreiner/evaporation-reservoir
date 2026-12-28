@@ -27,14 +27,42 @@ The tool has two modules, which run one after the other:
 You need Python 3.12 on macOS (15 or newer), Linux or Windows, a [Google Earth Engine](https://earthengine.google.com/)
 account and a free [NASA Earthdata login](https://urs.earthdata.nasa.gov/users/new).
 
-Download or clone this repository, open a terminal in its folder and run:
+1. Clone this repository and go into its folder:
 
-```bash
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-cp .env.example .env
-earthengine authenticate
-```
+   ```bash
+   git clone <address of this repository>
+   cd evaporation-reservoir
+   ```
+
+2. Install the tool in an environment of its own:
+
+   ```bash
+   python3.12 -m venv .venv && source .venv/bin/activate
+   pip install -e ".[dev]"
+   ```
+
+3. Log in to Google Earth Engine, once per computer. The command opens your browser:
+
+   ```bash
+   earthengine authenticate
+   ```
+
+4. Enter your logins. Copy the template, then open the new file `.env`:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Write the id of your Google Earth Engine project after `GEE_PROJECT=`, and your NASA login after
+   `EARTHDATA_USERNAME=` and `EARTHDATA_PASSWORD=`. The file stays on your computer and is never committed.
+
+5. Check the installation. This prints the reservoir of the example and needs no login:
+
+   ```bash
+   reservoir-passport --list --config config/study_example.yaml
+   ```
+
+To get the exact package versions of `uv.lock`, use `uv sync --extra dev` in place of the `pip` line.
 
 On Windows, use PowerShell. Two commands of this guide are different there:
 
@@ -45,13 +73,6 @@ On Windows, use PowerShell. Two commands of this guide are different there:
 
 If PowerShell does not allow the script, first run
 `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`.
-
-Then enter your Google Earth Engine project (`GEE_PROJECT`) and your NASA login (`EARTHDATA_USERNAME` and
-`EARTHDATA_PASSWORD`) in the file `.env`. It stays on your computer and is never committed.
-
-To get the exact package versions of `uv.lock`, use `uv sync --extra dev` in place of the `pip` line. To check the
-installation, run `reservoir-passport --list --config config/study_example.yaml`. It prints the reservoir of the example
-and needs no login.
 
 ## Run the example
 
@@ -96,11 +117,13 @@ All other settings have defaults for the
 [reservoir passport](src/reservoir_passport/defaults_reservoir_passport.yaml) and the
 [evaporation](src/evaporation/defaults_evaporation.yaml), which you can change in the study file.
 
-## Change the code
+## For developers
 
-After a change, run `ruff check . && ruff format --check .`. Then run the example again without downloads, with
-`reservoir-passport 1642 --offline` and `reservoir-evaporation 1642 --offline`. The numbers that the two commands print
-must be the same as before the change.
+This section is only for those who edit the Python code of the tool. It has no tests, so check a change in two steps:
+
+1. `ruff check . && ruff format --check .` looks for mistakes and for a uniform layout of the code, without running it.
+2. `reservoir-passport 1642 --offline` and `reservoir-evaporation 1642 --offline` run the example again from the data on
+   disk, in about a minute. They must print the same numbers as before your change, unless you meant to change a result.
 
 ## Licence
 
