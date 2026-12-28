@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1016 500" width="1016" height="500" role="img" aria-labelledby="workflow-title workflow-desc" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title id="workflow-title">Workflow of the reservoir passport</title>
+  <desc id="workflow-desc">Sentinel-2 images go to step 1 (swop), which makes a water mask of every scene and the SWOP map. ICESat-2 goes to step 2 (icesat2), which makes the elevations of ground and water. Step 3 (bathymetry) combines the SWOP map and the elevations into a DEM. Step 4 (time_series) reads the water masks and the DEM and gives water area, level and active storage of every scene. Step 5 (postprocessing) turns the scenes into values per day, per dekad and per month. Step 6 (icesat2_check) compares the water levels with the lake levels of ICESat-2.</desc>
+  <defs>
+    <marker id="head-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#2a78d6"/></marker>
+    <marker id="head-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#eb6834"/></marker>
+    <marker id="head-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#52514e"/></marker>
+    <style>
+      .step { fill: #f6f6f4; stroke: #d0cfc9; stroke-width: 1; }
+      .chip { fill: #ffffff; stroke: #d0cfc9; stroke-width: 1; }
+      .badge { fill: #0b0b0b; }
+      .badge-text { fill: #ffffff; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .name { fill: #0b0b0b; font-family: SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; font-size: 12.5px; font-weight: 600; }
+      .mono { font-family: SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; }
+      .title { fill: #0b0b0b; font-size: 13.5px; font-weight: 700; }
+      .text { fill: #52514e; font-size: 11.5px; }
+      .note { fill: #52514e; font-size: 11px; }
+      .flow { fill: #0b0b0b; font-size: 11px; }
+      .bracket { fill: none; stroke: #898781; stroke-width: 1; }
+      .arrow { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .blue { stroke: #2a78d6; }
+      .orange { stroke: #eb6834; }
+      .grey { stroke: #52514e; }
+    </style>
+  </defs>
+  <rect width="1016" height="500" fill="#ffffff"/>
+
+  <!-- the two periods of the config -->
+  <text x="190" y="24" class="note"><tspan class="mono" fill="#0b0b0b">periods.swop</tspan><tspan dx="8">one period for the SWOP map, the ICESat-2 elevations and the bathymetry</tspan></text>
+  <path d="M190,42 V36 H678 V42" class="bracket"/>
+  <text x="768" y="24" class="note"><tspan class="mono" fill="#0b0b0b">periods.time_series</tspan><tspan dx="8">any period</tspan></text>
+  <path d="M768,42 V36 H990 V42" class="bracket"/>
+
+  <!-- inputs -->
+  <rect x="10" y="82" width="150" height="64" rx="8" fill="#e9f2fc" stroke="#2a78d6"/>
+  <text x="22" y="104" class="title">Sentinel-2</text>
+  <text x="22" y="121" class="text">optical images, 10 m</text>
+  <text x="22" y="136" class="text">Google Earth Engine</text>
+
+  <rect x="10" y="192" width="150" height="64" rx="8" fill="#f6f6f4" stroke="#898781"/>
+  <text x="22" y="214" class="title">Study file</text>
+  <text x="22" y="231" class="text">outline of the reservoir</text>
+  <text x="22" y="246" class="text">and two periods</text>
+
+  <rect x="10" y="302" width="150" height="64" rx="8" fill="#fdeee7" stroke="#eb6834"/>
+  <text x="22" y="324" class="title">ICESat-2</text>
+  <text x="22" y="341" class="text">laser altimeter</text>
+  <text x="22" y="356" class="text">NASA Earthdata</text>
+
+  <!-- arrows: blue from Sentinel-2, orange from ICESat-2 -->
+  <path d="M160,114 H187" class="arrow blue" marker-end="url(#head-blue)"/>
+  <path d="M160,334 H187" class="arrow orange" marker-end="url(#head-orange)"/>
+  <path d="M160,224 H171 V160 Q171,154 177,154 H187" class="arrow grey" marker-end="url(#head-grey)"/>
+  <path d="M171,224 V288 Q171,294 177,294 H187" class="arrow grey" marker-end="url(#head-grey)"/>
+
+  <path d="M416,86 H765" class="arrow blue" marker-end="url(#head-blue)"/>
+  <text x="590" y="78" class="flow" text-anchor="middle">water mask of every scene</text>
+
+  <path d="M416,114 H441 Q449,114 449,122 V190 Q449,198 457,198 H479" class="arrow blue" marker-end="url(#head-blue)"/>
+  <text x="456" y="152" class="flow">SWOP map</text>
+
+  <path d="M416,334 H441 Q449,334 449,326 V258 Q449,250 457,250 H479" class="arrow orange" marker-end="url(#head-orange)"/>
+  <text x="456" y="303" class="flow">elevations</text>
+
+  <path d="M678,198 H715 Q723,198 723,190 V140 Q723,132 731,132 H765" class="arrow grey" marker-end="url(#head-grey)"/>
+  <text x="730" y="172" class="flow">DEM</text>
+
+  <path d="M678,250 H715 Q723,250 723,258 V333 Q723,341 731,341 H765" class="arrow orange" marker-end="url(#head-orange)"/>
+  <text x="716" y="303" class="flow" text-anchor="end">lake levels</text>
+
+  <!-- step 4 to the post-processing, and its water levels around it to the check -->
+  <path d="M879,156 V172" class="arrow blue" marker-end="url(#head-blue)"/>
+  <path d="M990,107 H996 Q1004,107 1004,115 V333 Q1004,341 998,341 H993" class="arrow blue" marker-end="url(#head-blue)"/>
+
+  <!-- step 1 -->
+  <rect x="190" y="58" width="226" height="112" rx="8" class="step"/>
+  <circle cx="210" cy="80" r="11" class="badge"/>
+  <text x="210" y="84.2" class="badge-text">1</text>
+  <text x="228" y="84.5" class="name">swop</text>
+  <text x="204" y="109" class="title">Water detection and SWOP</text>
+  <text x="204" y="127" class="text">Water mask of every scene: MNDWI,</text>
+  <text x="204" y="142" class="text">Otsu threshold, cloud mask.</text>
+  <text x="204" y="157" class="text">SWOP = how often a pixel was water.</text>
+
+  <!-- step 2 -->
+  <rect x="190" y="278" width="226" height="112" rx="8" class="step"/>
+  <circle cx="210" cy="300" r="11" class="badge"/>
+  <text x="210" y="304.2" class="badge-text">2</text>
+  <text x="228" y="304.5" class="name">icesat2</text>
+  <text x="204" y="329" class="title">ICESat-2 elevations</text>
+  <text x="204" y="347" class="text">Elevations of ground (ATL08) and</text>
+  <text x="204" y="362" class="text">water (ATL13) over the reservoir,</text>
+  <text x="204" y="377" class="text">measured in the SWOP period.</text>
+
+  <!-- step 3 -->
+  <rect x="482" y="168" width="196" height="112" rx="8" class="step"/>
+  <circle cx="502" cy="190" r="11" class="badge"/>
+  <text x="502" y="194.2" class="badge-text">3</text>
+  <text x="520" y="194.5" class="name">bathymetry</text>
+  <text x="496" y="219" class="title">Bathymetry</text>
+  <text x="496" y="237" class="text">Outline of the reservoir.</text>
+  <text x="496" y="252" class="text">Fit elevation = f(SWOP),</text>
+  <text x="496" y="267" class="text">applied to the SWOP map: DEM.</text>
+
+  <!-- step 4 -->
+  <rect x="768" y="58" width="222" height="98" rx="8" class="step"/>
+  <circle cx="788" cy="80" r="11" class="badge"/>
+  <text x="788" y="84.2" class="badge-text">4</text>
+  <text x="806" y="84.5" class="name">time_series</text>
+  <text x="782" y="108" class="title">Area, level and storage</text>
+  <text x="782" y="126" class="text">Per scene: water area, level at</text>
+  <text x="782" y="141" class="text">the shoreline, active storage.</text>
+
+  <!-- step 5 -->
+  <rect x="768" y="175" width="222" height="98" rx="8" class="step"/>
+  <circle cx="788" cy="197" r="11" class="badge"/>
+  <text x="788" y="201.2" class="badge-text">5</text>
+  <text x="806" y="201.5" class="name">postprocessing</text>
+  <text x="782" y="225" class="title">Day, dekad and month</text>
+  <text x="782" y="243" class="text">Daily values between the scenes,</text>
+  <text x="782" y="258" class="text">medians per dekad and month.</text>
+
+  <!-- step 6 -->
+  <rect x="768" y="292" width="222" height="98" rx="8" class="step"/>
+  <circle cx="788" cy="314" r="11" class="badge"/>
+  <text x="788" y="318.2" class="badge-text">6</text>
+  <text x="806" y="318.5" class="name">icesat2_check</text>
+  <text x="782" y="342" class="title">Level check</text>
+  <text x="782" y="360" class="text">Water levels of the scenes against</text>
+  <text x="782" y="375" class="text">ICESat-2 lake levels: error in m.</text>
+
+  <!-- output -->
+  <text x="10" y="424" class="title" font-size="12.5">Output<tspan dx="8" class="note mono" font-weight="400">output/reservoir_passport/gdw1642/</tspan></text>
+
+  <rect x="10" y="436" width="232" height="52" rx="8" class="chip"/>
+  <circle cx="32" cy="462" r="11" class="badge"/>
+  <text x="32" y="466.2" class="badge-text">1</text>
+  <text x="52" y="458" class="title" font-size="13">SWOP map</text>
+  <text x="52" y="475" class="text">how often each pixel was water</text>
+
+  <rect x="254" y="436" width="232" height="52" rx="8" class="chip"/>
+  <circle cx="276" cy="462" r="11" class="badge"/>
+  <text x="276" y="466.2" class="badge-text">3</text>
+  <text x="296" y="458" class="title" font-size="13">Bathymetry (DEM)</text>
+  <text x="296" y="475" class="text">elevation of the reservoir bed</text>
+
+  <rect x="498" y="436" width="290" height="52" rx="8" class="chip"/>
+  <circle cx="520" cy="462" r="11" class="badge"/>
+  <text x="520" y="466.2" class="badge-text">4</text>
+  <circle cx="545" cy="462" r="11" class="badge"/>
+  <text x="545" y="466.2" class="badge-text">5</text>
+  <text x="565" y="458" class="title" font-size="13">Area, level, active storage</text>
+  <text x="565" y="475" class="text">per scene, day, dekad and month</text>
+
+  <rect x="800" y="436" width="206" height="52" rx="8" class="chip"/>
+  <circle cx="822" cy="462" r="11" class="badge"/>
+  <text x="822" y="466.2" class="badge-text">6</text>
+  <text x="842" y="458" class="title" font-size="13">Level error</text>
+  <text x="842" y="475" class="text">against ICESat-2 (m)</text>
+</svg>

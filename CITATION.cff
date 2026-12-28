@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this tool, please cite it as below."
+title: "evaporation-reservoir: monthly evaporation of a reservoir from Earth Observation data"
+type: software
+authors:
+  - given-names: Adrian
+    family-names: Kreiner
+abstract: >-
+  This tool calculates the monthly evaporation of a reservoir from its polygon. The first module, the reservoir
+  passport, derives the water area, bathymetry, water level and active storage from Sentinel-2 and ICESat-2. The
+  second module calculates the evaporation with three methods: reference evapotranspiration times an open-water
+  coefficient (RET × Kc), the Lake Evaporation Model (LEM) and the Lake Temperature and Evaporation Model (LTEM).
+keywords:
+  - reservoir
+  - evaporation
+  - bathymetry
+  - Earth Observation
+  - ICESat-2
+  - Sentinel-2
+  - WaPOR
+license: MIT
+version: 0.1.0
+date-released: 2026-12-28

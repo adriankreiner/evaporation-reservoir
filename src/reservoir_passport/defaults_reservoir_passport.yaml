@@ -1,0 +1,77 @@
+# Default settings of the reservoir passport. The block `reservoir_passport` of the study file sets the two periods, and
+# can repeat any key of this file but `files` with another value. What a study sets for one reservoir goes under
+# `per_reservoir`. The other numbers of the method are constants in the code, beside the function that uses them.
+
+root: data/reservoir_passport       # the downloads and the other working files of each reservoir
+output: output/reservoir_passport   # the results of each reservoir
+
+swop:                         # step 1: the Sentinel-2 scenes and the SWOP map (surface water occurrence probability).
+                              # A finished reservoir passport keeps its buffer and its cloud_score_threshold
+  buffer_m: null              # width of the strip around the polygon that is processed too, in m; null: as wide as it
+                              # takes to make the area four times that of the polygon, within the next two limits
+  buffer_min_m: 300
+  buffer_max_m: 1500
+  cloud_score_threshold: 0.6  # a pixel is clear from this value of Cloud Score+ on
+  min_valid_fraction: 0.95    # a scene is used where this share of the processed area is clear
+
+bathymetry:                   # step 3: the area of the reservoir and the curve elevation = f(SWOP)
+  outside_swop: 0.05          # level and storage leave out pixels of a lower SWOP, the water area does not
+  reservoir_area:
+    flood_margin_m: 20        # terrain higher than this above the lake level cannot be flooded
+    fit_on_core: true         # the curve is fitted in the regularly flooded part alone; false: in the whole processed
+                              # area, for a lake that floods in patches
+  elevation_window:           # plausible elevations of the ground in m above sea level; others are left out
+    min_elev: null            # null: 5 m below the 5 % quantile of the lake levels of ICESat-2
+    max_elev: null            # null: 5 m above their 95 % quantile, or the top of the rarely flooded rim if higher
+    exclude_dates: []         # ICESat-2 dates to leave out, [2018-12-30]
+  sill_min_drop_m: 0.15       # the curve ends where it falls by less than this over 0.2 of SWOP, as at a sill
+  acceptance:                 # a curve that breaks one of these rules is rejected: no DEM, level and storage
+    min_occ_range_covered: 0.5   # share of the SWOP range that the curve covers ("covered elevation range")
+    min_data_pts: 10          # ICESat-2 points
+    max_elev_range_m: 66      # elevation range of the bins; raise it for a reservoir that is drawn down further
+    min_rsq: 0.7              # R² of the curve on its bins
+    max_rmse_norm: 0.15       # root mean square error on them, as a share of the elevation range
+    min_fit_range_ratio: 0.8  # elevation range of the curve over that of the ICESat-2 points
+    max_delta_extreme: 0.2    # gap between the ends of the curve and of the points, as a share of the range
+    min_fit_range_m: 0.5      # elevation range of the curve
+    min_rsq_all: 0.5          # R² of the curve on the profiles of the single dates ("rsq of filtered points")
+
+time_series:                  # step 4: the quality flags of a scene
+  min_shore_px: 50            # qc_level: the shoreline has at least this many usable pixels,
+  dh_std_sigma: 2.0           #   and their elevations scatter less than the mean + this x standard deviation
+  area_dip: 0.1               # qc_area: the area does not fall below this share of the scene before and come back
+  ring_water_max: 0.1         #   (dust, haze), and no more than this share of the water lies just outside the
+                              #   reservoir (terrain shadow)
+
+files:                        # {reservoir}: its label and id, gdw1642; {root}, {output}: the two folders above
+  # the results
+  metadata: "{output}/{reservoir}/passport.yaml"                                   # per step: time, code, settings
+  time_series_daily: "{output}/{reservoir}/time_series_daily_{reservoir}.csv"      # a straight line between scenes
+  time_series_dekadal: "{output}/{reservoir}/time_series_dekadal_{reservoir}.csv"  # medians of the scenes
+  time_series_monthly: "{output}/{reservoir}/time_series_monthly_{reservoir}.csv"
+  time_series_scenes: "{output}/{reservoir}/time_series_scenes_{reservoir}.csv"    # area, level, storage and flags
+  time_series_figure: "{output}/{reservoir}/time_series_{reservoir}.png"
+  swop: "{output}/{reservoir}/swop_{reservoir}.tif"                                # bands swop, n_clear_obs
+  swop_figure: "{output}/{reservoir}/swop_{reservoir}.png"
+  scenes_figure: "{output}/{reservoir}/scenes_{reservoir}.png"
+  reservoir_area: "{output}/{reservoir}/reservoir_area_{reservoir}.tif"            # bands core, extent
+  reservoir_outline: "{output}/{reservoir}/reservoir_area_{reservoir}.gpkg"        # the same as polygons
+  dem: "{output}/{reservoir}/dem_{reservoir}.tif"                                  # bands dem, dem_extended
+  dem_fit: "{output}/{reservoir}/dem_fit_{reservoir}.csv"                          # status and quality of the curve
+  dem_fit_figure: "{output}/{reservoir}/dem_fit_{reservoir}.png"
+  hypsometry: "{output}/{reservoir}/hypsometry_{reservoir}.csv"                    # area and volume by level
+  icesat2_metrics: "{output}/{reservoir}/icesat2_metrics_{reservoir}.csv"          # error of the water levels
+  status: "{output}/passport_status.csv"                                           # one row per reservoir
+  # the working files, by the step that writes them
+  cache: "{root}/{reservoir}/cache"                                        # 1: the scene tables as downloaded
+  masks: "{root}/{reservoir}/masks"                                        # 1: <date>.tif, water and clear pixels
+  scenes: "{root}/{reservoir}/scenes_{reservoir}.csv"                      # 1: one row per Sentinel-2 date
+  water_frequency: "{root}/{reservoir}/water_frequency_{reservoir}.nc"     # 1: water observations per month
+  icesat2_raw: "{root}/{reservoir}/raw/icesat2"                            # 2: the granules as downloaded
+  icesat2_atl08: "{root}/{reservoir}/icesat2_atl08_{reservoir}.csv"        # 2: heights of the ground
+  icesat2_atl13: "{root}/{reservoir}/icesat2_atl13_{reservoir}.csv"        # 2: heights of the water surface
+  terrain: "{root}/{reservoir}/terrain_{reservoir}.tif"                    # 2: the terrain model on the SWOP grid
+  geoid: "{root}/raw/egm2008/us_nga_egm08_25.tif"                          # 2: one file for all reservoirs
+  lake_level: "{root}/{reservoir}/lake_level_{reservoir}.csv"              # 3: ICESat-2 lake level per date
+  dem_dates: "{root}/{reservoir}/dem_dates_{reservoir}.csv"                # 3: what each ICESat-2 date gave
+  icesat2_pairs: "{root}/{reservoir}/icesat2_vs_s2_{reservoir}.csv"        # 6: the pairs of the check

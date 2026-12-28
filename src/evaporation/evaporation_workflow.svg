@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1016 410" width="1016" height="410" role="img" aria-labelledby="workflow-title workflow-desc" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title id="workflow-title">Overview of the evaporation module</title>
+  <desc id="workflow-desc">The input is the reservoir passport, the reference evapotranspiration (RET) from WaPOR, the weather from ERA5, the water surface temperature from Landsat and a study file. The module turns them into the input of the models, which is the monthly area, depth and fetch of the water body, a table with the monthly forcing, and the parameters. RET × Kc uses the water area and RET. LEM uses the water body and the weather. LTEM also uses the Landsat temperature. The output is the monthly evaporation rate and volume, the energy terms and water temperatures of LEM and LTEM, a record of each run, and one table for all reservoirs.</desc>
+  <defs>
+    <marker id="workflow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#2a78d6"/></marker>
+    <marker id="workflow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#2b2a28"/></marker>
+    <marker id="workflow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#00a184"/></marker>
+    <marker id="workflow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#e34948"/></marker>
+    <marker id="workflow-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#52514e"/></marker>
+    <style>
+      .step { fill: #f6f6f4; stroke: #d0cfc9; stroke-width: 1; }
+      .chip { fill: #ffffff; stroke: #d0cfc9; stroke-width: 1; }
+      .head { fill: #0b0b0b; font-size: 15px; font-weight: 700; }
+      .title { fill: #0b0b0b; font-size: 13.5px; font-weight: 700; }
+      .text { fill: #52514e; font-size: 11.5px; }
+      .mono { fill: #0b0b0b; font-family: SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; font-size: 11.5px; }
+      .arrow { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+  <rect width="1016" height="410" fill="#ffffff"/>
+  <text x="10" y="22" class="head">Input</text>
+  <text x="270" y="22" class="head">Model input</text>
+  <text x="540" y="22" class="head">Models</text>
+  <text x="856" y="22" class="head">Output</text>
+  <rect x="10" y="38" width="212" height="64" rx="8" fill="#e9f2fc" stroke="#2a78d6"/>
+  <text x="22" y="59" class="title">Reservoir passport</text>
+  <text x="22" y="75" class="text">water area, depth and outline</text>
+  <text x="22" y="89" class="text">first module of this tool</text>
+  <rect x="10" y="112" width="212" height="64" rx="8" fill="#f1f1ef" stroke="#2b2a28"/>
+  <text x="22" y="133" class="title">WaPOR v3</text>
+  <text x="22" y="149" class="text">reference evapotranspiration (RET)</text>
+  <text x="22" y="163" class="text">from FAO, no login needed</text>
+  <rect x="10" y="186" width="212" height="64" rx="8" fill="#e5f5f2" stroke="#00a184"/>
+  <text x="22" y="207" class="title">ERA5</text>
+  <text x="22" y="223" class="text">hourly weather data, 0.25°</text>
+  <text x="22" y="237" class="text">from Google Earth Engine</text>
+  <rect x="10" y="260" width="212" height="64" rx="8" fill="#fdecec" stroke="#e34948"/>
+  <text x="22" y="281" class="title">Landsat 8 and 9</text>
+  <text x="22" y="297" class="text">water surface temperature (TIR)</text>
+  <text x="22" y="311" class="text">from Google Earth Engine</text>
+  <rect x="10" y="334" width="212" height="64" rx="8" fill="#ffffff" stroke="#898781"/>
+  <text x="22" y="355" class="title">Study file</text>
+  <text x="22" y="371" class="text">reservoirs, period, runs and settings</text>
+  <text x="22" y="385" class="text">config/study_example.yaml</text>
+  <rect x="270" y="38" width="220" height="64" rx="8" class="step"/>
+  <text x="284" y="62" class="title">Water body</text>
+  <text x="284" y="83" class="text">monthly area, depth and fetch</text>
+  <rect x="270" y="112" width="220" height="212" rx="8" class="step"/>
+  <text x="284" y="136" class="title">Forcing</text>
+  <text x="284" y="158" class="text">RET, shortwave radiation, albedo,</text>
+  <text x="284" y="173" class="text">air temperature, vapour pressure,</text>
+  <text x="284" y="188" class="text">wind and water surface temperature</text>
+  <text x="284" y="214" class="text">Hourly weather and satellite</text>
+  <text x="284" y="229" class="text">overpasses are converted to</text>
+  <text x="284" y="244" class="text">monthly values.</text>
+  <text x="284" y="273" class="mono">forcing.csv</text>
+  <rect x="270" y="334" width="220" height="64" rx="8" class="step"/>
+  <text x="284" y="355" class="title">Parameters</text>
+  <text x="284" y="371" class="text">model coefficients, for example Kc</text>
+  <text x="284" y="387" class="mono">defaults_evaporation.yaml</text>
+  <path d="M222,70 H267" class="arrow" stroke="#2a78d6" marker-end="url(#workflow-blue)"/>
+  <path d="M222,144 H267" class="arrow" stroke="#2b2a28" marker-end="url(#workflow-ink)"/>
+  <path d="M222,218 H267" class="arrow" stroke="#00a184" marker-end="url(#workflow-green)"/>
+  <path d="M222,292 H267" class="arrow" stroke="#e34948" marker-end="url(#workflow-red)"/>
+  <path d="M222,366 H267" class="arrow" stroke="#52514e" marker-end="url(#workflow-grey)"/>
+  <path d="M490,70 H506 Q514,70 514,78 V358 Q514,366 506,366 H490 M490,218 H514" class="arrow" stroke="#52514e"/>
+  <path d="M514,218 H537" class="arrow" stroke="#52514e" marker-end="url(#workflow-grey)"/>
+  <rect x="540" y="38" width="266" height="112" rx="8" class="step"/>
+  <text x="554" y="62" class="title">RET × Kc</text>
+  <text x="554" y="78" class="text">benchmark</text>
+  <text x="554" y="99" class="mono">ret(forcing, water, parameters)</text>
+  <text x="554" y="120" class="text">RET multiplied by the open-water</text>
+  <text x="554" y="135" class="text">coefficient Kc, 1.15 by default</text>
+  <circle cx="792" cy="57" r="4.5" fill="#2b2a28"/>
+  <circle cx="779" cy="57" r="4.5" fill="#2a78d6"/>
+  <rect x="540" y="162" width="266" height="112" rx="8" class="step"/>
+  <text x="554" y="186" class="title">LEM</text>
+  <text x="554" y="202" class="text">Lake Evaporation Model</text>
+  <text x="554" y="223" class="mono">lem(forcing, water, parameters)</text>
+  <text x="554" y="244" class="text">Penman equation with the heat stored in</text>
+  <text x="554" y="259" class="text">one mixed water column</text>
+  <circle cx="792" cy="181" r="4.5" fill="#00a184"/>
+  <circle cx="779" cy="181" r="4.5" fill="#2a78d6"/>
+  <rect x="540" y="286" width="266" height="112" rx="8" class="step"/>
+  <text x="554" y="310" class="title">LTEM</text>
+  <text x="554" y="326" class="text">Lake Temperature and Evaporation Model</text>
+  <text x="554" y="347" class="mono">ltem(forcing, water, parameters)</text>
+  <text x="554" y="368" class="text">Penman equation with the heat stored in</text>
+  <text x="554" y="383" class="text">water layers, the top one matched to Landsat</text>
+  <circle cx="792" cy="305" r="4.5" fill="#e34948"/>
+  <circle cx="779" cy="305" r="4.5" fill="#00a184"/>
+  <circle cx="766" cy="305" r="4.5" fill="#2a78d6"/>
+  <path d="M806,94 H822 Q830,94 830,102 V334 Q830,342 822,342 H806 M806,218 H830" class="arrow" stroke="#52514e"/>
+  <path d="M830,218 H853" class="arrow" stroke="#52514e" marker-end="url(#workflow-grey)"/>
+  <rect x="856" y="38" width="150" height="360" rx="8" class="chip"/>
+  <text x="868" y="62" class="title">Evaporation</text>
+  <text x="868" y="82" class="text">monthly rate (mm/day)</text>
+  <text x="868" y="97" class="text">and volume (million m³)</text>
+  <text x="868" y="118" class="mono">results.csv</text>
+  <text x="868" y="156" class="title">Diagnostics</text>
+  <text x="868" y="176" class="text">energy terms and</text>
+  <text x="868" y="191" class="text">water temperatures</text>
+  <text x="868" y="212" class="mono">diagnostics.csv</text>
+  <text x="868" y="250" class="title">Run record</text>
+  <text x="868" y="270" class="text">settings, data and code</text>
+  <text x="868" y="291" class="mono">run.yaml</text>
+  <text x="868" y="329" class="title">All reservoirs</text>
+  <text x="868" y="349" class="text">combined in one table</text>
+  <text x="868" y="370" class="mono">output/combined/</text>
+</svg>

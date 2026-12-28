@@ -1,0 +1,99 @@
+# Default settings of the evaporation module. The block `evaporation` of the study file sets the period and the runs,
+# and can repeat any key of this file but `files` with another value. The fixed values of a dataset, such as its name,
+# bands, grid and scales, are in its file in forcing/.
+
+root: data/evaporation          # the downloads and the forcing table of each reservoir
+output: output/evaporation      # the results of each reservoir and run
+combined: output/combined       # reservoir passport and evaporation of all reservoirs in one table
+
+parameters:                     # of the models: value, unit and source. The other numbers of the formulas are in the
+                                # code, in models/
+  ret:
+    # open-water coefficient Kc of the reference evapotranspiration, given as
+    #   one number for all months                              1.15
+    #   twelve numbers, January to December, for every year    [1.05, 1.05, 1.10, ...]
+    #   one number for each month of `period`                  {2018-01: 1.05, 2018-02: 1.05, ...}
+    kc: 1.15                    # provisional, no publication
+
+  surface:                      # LEM and LTEM: the exchange between the water surface and the air
+    water_emissivity: 0.97      # of longwave radiation, dimensionless (lakeEvap)
+    # wind function f = λ (wind_offset + wind_slope u) F^fetch_exponent, with the latent heat λ in MJ/kg, the wind
+    # speed u at 2 m in m/s and the fetch F in m (McJannet et al. 2012; Zhao and Gao 2019, Eq. 2)
+    wind_offset: 2.33
+    wind_slope: 1.65
+    fetch_exponent: -0.1
+
+  lem:
+    # the mixed column is the mean depth, at most the epilimnion: epilimnion_factor A^epilimnion_exponent in m, with
+    # the water area A in km² (lakeEvap)
+    epilimnion_factor: 4.6
+    epilimnion_exponent: 0.205
+    # longwave radiation as a line of the temperature, k T + b (Zhao and Gao 2019, Eqs. 4 and 5)
+    longwave_slope: 0.46        # k, MJ m-2 d-1 °C-1
+    longwave_offset: 28.38      # b, MJ m-2 d-1
+    spin_up_months: 24          # the first months, run twice to forget the start temperature (only whole years)
+
+  ltem:                         # Zhao et al. (2020), where no other source is named; ours: the paper gives none
+    layer_m: 0.6                # thickness of a layer, m
+    inner_step_days: 1          # time step of the profile inside a month, days (ours)
+    spin_up_months: 24          # the first months, run twice to forget the start temperature (only whole years)
+    # shortwave radiation: the near infrared share is absorbed near the surface, the visible rest deeper, with the
+    # attenuation visible_factor h^visible_exponent in 1/m of the mean depth h in m (Eq. 9)
+    infrared_share: 0.46        # dimensionless
+    infrared_attenuation: 1.4   # 1/m
+    visible_factor: 1.1925
+    visible_exponent: -0.424
+    # enhanced diffusion enhanced_factor 1.04e-8 N²^-0.43 in m²/s, with the stability N² of the water in 1/s²
+    enhanced_factor: 20         # dimensionless
+    min_stability: 7.5e-5       # least N² of this formula, 1/s² (Subin et al. 2012)
+    skin_thickness_m: 0.001     # of the skin that the satellite sees, m (ours)
+
+warm_up_months: 24          # months before `period` that LEM and LTEM simulate and do not write, so that the water
+                            # column enters the period with the heat of the months before
+
+water:                      # the water body, from the reservoir passport
+  min_area_km2: 2.0         # the bathymetry of the reservoir passport counts at reservoirs above this area
+  min_depth_m: 0.6          # least mean depth from the reservoir passport in a month with water
+
+wapor_ret:                  # the reference evapotranspiration (RET) of WaPOR (forcing/wapor.py)
+  min_valid_fraction: 0.9   # least share of the reservoir with a value; below it a month has none
+
+landsat:                    # the water surface temperature (WST) of Landsat 8 and 9 (forcing/landsat.py)
+  window: {start: 2013-03-18, end: 2026-06-30}   # the scenes the daily series is fitted to. A new scene changes the
+                            # whole series a little: move the end only with the period
+  scenes:                   # the statistics of a scene
+    max_cloud_cover: 80     # percent of the scene; the pixel mask does the rest
+    qa_pixel_bits: [0, 1, 2, 3, 4]   # 0 in a clear pixel: fill, dilated cloud, cirrus, cloud, cloud shadow
+    mndwi_threshold: 0.0    # water: modified normalised difference water index (MNDWI) above this
+    core_m: 200             # only water at least this far from any edge: pixels at the shore read 2 to 4 K too warm
+    region_buffer_m: 2000   # the polygon of the reservoir widened by this
+  observations:             # one observation per overpass, kept where
+    min_pixels: 200         # it rests on enough pixels
+    max_spread_c: 1.0       # they agree (more spread means cloud or shore)
+    min_clear_share: 0.9    # the region is clear
+    min_emissivity: 0.985   # the emissivity is that of water
+    sigma_floor_c: 0.5      # uncertainty: sqrt(max(spread, sigma_floor_c)² + retrieval_sd_c²)
+    retrieval_sd_c: 0.4
+  fusion:                   # the daily series (forcing/wst_fusion.py)
+    reference_harmonics: 2  # seasonal curve: a mean and two harmonics of the year
+    q_grid: [0.001, 0.0025, 0.005, 0.01, 0.02, 0.04, 0.08, 0.16]   # variance of the anomaly per day, K²
+    multiplier_grid: [1.0, 1.25, 1.5, 2.0, 2.5, 3.0]   # scale of the uncertainties
+    folds: 5                # cross-validation of q
+    gate: 3.5               # an observation further from the forecast (standard deviations) is skipped
+    prior_sd_c: 5.0         # of the anomaly before the first observation
+    min_scenes: 24          # fewer observations: no series, LTEM runs without a satellite temperature
+
+files:                      # {reservoir}: its label and id, gdw1642; {root}, {output}, {combined}: the folders above
+  downloads: "{root}/downloads.csv"                                 # every download: source, version, date, MD5
+  era5: "{root}/era5/{cell}/{year}.csv"                             # the hours of a cell
+  wapor_ret: "{root}/wapor_ret/{month}.tif"                         # the world, as published
+  landsat_scenes: "{root}/{reservoir}/landsat_scenes.csv"           # one row per scene
+  landsat_observations: "{root}/{reservoir}/landsat_observations.csv"   # one row per overpass, with its checks
+  landsat_daily: "{root}/{reservoir}/landsat_daily.csv"             # the daily series
+  forcing: "{root}/{reservoir}/forcing.csv"                         # what the models read, one row per month
+  inputs: "{output}/{reservoir}/{run}/inputs.csv"                   # what the run read, per month
+  results: "{output}/{reservoir}/{run}/results.csv"                 # evaporation rate and volume
+  diagnostics: "{output}/{reservoir}/{run}/diagnostics.csv"         # energy terms and water temperatures
+  run_record: "{output}/{reservoir}/{run}/run.yaml"                 # settings, inputs and code of the run
+  reservoir_monthly: "{combined}/reservoir_monthly.csv"             # reservoir passport and evaporation of every run
+  runs: "{combined}/runs.csv"                                       # one row per reservoir and run

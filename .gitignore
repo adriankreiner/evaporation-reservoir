@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+
+# Secrets (keep .env.example)
+.env
+
+# macOS
+.DS_Store
+
+# Downloads, reservoir passports and inputs of the runs; the results
+data/*
+!data/README.md
+!data/al_massira.geojson
+output/

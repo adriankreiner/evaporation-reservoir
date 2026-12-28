@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evaporation-reservoir"
+description = "Reservoir evaporation from Earth Observation data: the reservoir passport and three evaporation methods"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dynamic = ["version"]
+# exact versions, so that every installation gives the same numbers
+dependencies = [
+    "numpy==2.5.4",
+    "pandas==3.1.0",
+    "geopandas==1.2.0",
+    "pyogrio==0.13.0",
+    "shapely==2.2.0",
+    "pyproj==3.8.0",
+    "rasterio==1.5.2",
+    "earthengine-api==1.7.51",
+    "scipy==1.18.1",
+    "h5py==3.16.0",
+    "earthaccess==0.19.0",
+    "filelock==4.7.0",
+    "harmony-py==1.8.0",
+    "netCDF4==1.7.5.1.post1",
+    "requests==2.34.2",
+    "PyYAML==6.0.3",
+    "python-dotenv==1.2.4",
+    "matplotlib==3.11.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ipykernel==7.4.0",  # runs the notebooks in VS Code
+    "ruff==0.17.3",
+]
+
+[project.scripts]
+reservoir-passport = "reservoir_passport.run:command"
+reservoir-evaporation = "evaporation.run:command"
+
+[tool.setuptools.dynamic]
+version = {attr = "common.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["common*", "evaporation*", "reservoir_passport*"]
+
+[tool.setuptools.package-data]
+evaporation = ["defaults_evaporation.yaml"]
+reservoir_passport = ["defaults_reservoir_passport.yaml"]
+
+[tool.uv]
+environments = [  # the systems the tool runs on
+    "sys_platform == 'darwin'",
+    "sys_platform == 'linux'",
+    "sys_platform == 'win32'",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["data"]  # data/ holds no code of the repository
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

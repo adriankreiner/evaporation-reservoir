@@ -1,0 +1,43 @@
+# The study file of the example, Al Massira in Morocco. For your own reservoirs copy this file and change it. Paths
+# start from the folder in which you run the commands. A misspelt key stops the command with its name. The blocks
+# `reservoir_passport` and `evaporation` can also repeat any setting of
+# src/reservoir_passport/defaults_reservoir_passport.yaml and src/evaporation/defaults_evaporation.yaml with another
+# value, except `files`.
+
+reservoirs:                           # your polygon file; `reservoir-passport --list` prints its reservoirs
+  file: data/al_massira.geojson       # GeoPackage, shapefile or GeoJSON, in any coordinate system
+  id_field: GDW_ID                    # column with the id of each reservoir, a whole number (not a GeoPackage's `fid`)
+  label: gdw                          # a short name for this file: the folders are named gdw1642
+  ids: [1642]                         # the reservoirs of a command that names none
+  # Leave out what your file does not have.
+  name_fields: [DAM_NAME]             # name of the reservoir; of several columns the first one that is filled
+  area_field: AREA_SKM                # area in km²; without it the area of the polygon
+  elevation_field: ELEV_MASL          # elevation of the water surface in m above sea level; without it that of the terrain model
+  dam_height_field: DAM_HGT_M         # height of the dam in m; without it the depth of `lem` and `ltem` is too small
+  dam_year_field: YEAR_DAM            # year the dam was finished; the bathymetry takes only the years after it
+  # layer: reservoirs                 # for a file with several layers
+
+# Values for single reservoirs, by their id. The example needs none.
+# per_reservoir:
+#   1642:
+#     elevation_m: 274                # elevation of the water surface, in place of `elevation_field`
+#     buffer_m: 1000                  # m around the polygon that are processed, where the automatic buffer does not fit
+#     elevation_window: {min_elev: 235, max_elev: 280, exclude_dates: [2020-05-05]}   # plausible ICESat-2 heights, m
+#     bathymetry: {sill_min_drop_m: 0.05}   # any setting of the block `bathymetry` of the reservoir passport
+
+reservoir_passport:                   # the results are in output/reservoir_passport/
+  periods:                            # first and last day
+    # of the surface water occurrence probability (SWOP) and the bathymetry: a period in which the reservoir was
+    # both full and nearly empty. ICESat-2 measures since October 2018
+    swop:        {start: 2016-01-01, end: 2026-11-20}
+    # of the water area, level and storage; a later end does not change the bathymetry
+    time_series: {start: 2016-01-01, end: 2026-11-20}
+
+evaporation:                          # the results are in output/evaporation/ and output/combined/
+  period: {start: 2018-01-01, end: 2025-12-31}   # inside `time_series`
+  runs:                               # one line per run
+    - {model: ret}                    # reference evapotranspiration (RET) × coefficient (Kc), the benchmark
+    - {model: lem}                    # Lake Evaporation Model
+    - {model: ltem}                   # Lake Temperature and Evaporation Model
+    # - {model: ltem, depth: 30}      # with a mean depth of 30 m in place of that of the reservoir passport
+    # - {model: lem, forcing: data/my_forcing.csv}   # with a forcing table of your own
