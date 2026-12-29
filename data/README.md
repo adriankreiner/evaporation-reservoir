@@ -13,9 +13,3 @@ the polygon of the example are in git.
 | ERA5 hourly weather, 0.25 degree | Google Earth Engine, `ECMWF/ERA5/HOURLY` (Hersbach et al. 2020, https://doi.org/10.1002/qj.3803; dataset https://doi.org/10.24381/cds.adbb2d47) | Copernicus licence | LEM, LTEM |
 | Landsat 8 and 9 Collection 2 Level 2 | Google Earth Engine, `LANDSAT/LC08/C02/T1_L2`, `LANDSAT/LC09/C02/T1_L2` (https://doi.org/10.5066/P9OGBGM6) | USGS, free and open | LTEM |
 | WaPOR v3 reference evapotranspiration `L1-RET-M`, 0.3125 × 0.25 degree | bucket `fao-gismgr-wapor-3-data`; cite "FAO WaPOR database" | CC BY 4.0 | RET × Kc |
-
-The results of Al Massira in the notebooks are made from these data. They contain modified Copernicus Sentinel data 2016
-to 2026 and modified Copernicus Climate Change Service information 2026.
-
-Copernicus DEM, notice for adapted data: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus
-Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
