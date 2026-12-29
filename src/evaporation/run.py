@@ -177,7 +177,10 @@ def simulate(settings: Settings, run: Run, reservoir: Reservoir, forcing: table.
     """A run at a reservoir: what its model reads, put together month by month, and what the model gives. LEM
     and LTEM simulate the months of the warm-up too, which are left out of the outcome."""
     model, period = MODELS[run.model], settings.period.months()
-    months = water_body(settings, reservoir, run.depth)
+    depth = run.depth
+    if isinstance(depth, Path):  # a table of the user
+        depth = table.own_table(depth, ["depth_m"], reservoir.reservoir_id)["depth_m"]
+    months = water_body(settings, reservoir, depth)
     simulated = settings.simulated_months if model.heat_storage else period
     months = months.loc[months.index.isin(simulated)]
     absent = period.difference(months.index)
@@ -185,6 +188,12 @@ def simulate(settings: Settings, run: Run, reservoir: Reservoir, forcing: table.
         raise ValueError(
             f"the reservoir passport has no water area in {len(absent)} month(s) of the period, the first "
             f"{absent[0]:%Y-%m}: extend its period `time_series`, or shorten `period`"
+        )
+    without = months.index[~months["dry"] & ~(months["depth_m"] > 0)]
+    if isinstance(run.depth, Path) and len(without):
+        raise ValueError(
+            f"{shown(run.depth)} has no depth_m above 0 in {len(without)} month(s) with water, the first "
+            f"{without[0]:%Y-%m}: the run reads {months.index[0]:%Y-%m} to {months.index[-1]:%Y-%m}"
         )
     read, origin = table.run_forcing(forcing, run, reservoir.reservoir_id)
     if model.heat_storage:

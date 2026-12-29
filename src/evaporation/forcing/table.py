@@ -8,6 +8,7 @@ settings, if it has any, a block of its name in defaults_evaporation.yaml and se
 table of the user in the same form instead (own_table).
 """
 
+from pathlib import Path
 from typing import NamedTuple
 
 import pandas as pd
@@ -83,7 +84,8 @@ def run_forcing(forcing: Forcing, run: Run, reservoir_id: int) -> tuple[pd.DataF
     """The columns that a run reads (columns_read) for every month simulated, and where they come from. Stops
     where one of their sources has failed."""
     if run.forcing:
-        return own_table(run, reservoir_id).reindex(forcing.table.index), {shown(run.forcing): {}}
+        own = own_table(run.forcing, columns_read(run), reservoir_id)
+        return own.reindex(forcing.table.index), {shown(run.forcing): {}}
     names = sources_needed(run)
     lacking = {name: forcing.problems[name] for name in names if name in forcing.problems}
     if lacking:
@@ -92,20 +94,20 @@ def run_forcing(forcing: Forcing, run: Run, reservoir_id: int) -> tuple[pd.DataF
     return forcing.table[columns_read(run)], {name: forcing.origin[name] for name in names}
 
 
-def own_table(run: Run, reservoir_id: int) -> pd.DataFrame:
-    """The columns that a run reads (columns_read) from the table of the user, which has the form of
-    forcing.csv: one row per reservoir (`id`) and month (`month`, YYYY-MM)."""
+def own_table(path: Path, columns: list[str], reservoir_id: int) -> pd.DataFrame:
+    """The `columns` of a reservoir by month from a table of the user, the forcing or the depth of a run. It
+    has the form of forcing.csv: one row per reservoir (`id`) and month (`month`, YYYY-MM)."""
     try:
-        table = pd.read_csv(run.forcing)
+        table = pd.read_csv(path)
     except pd.errors.ParserError:  # as Excel writes a table where the comma is the decimal sign
-        raise ValueError(f"{shown(run.forcing)} needs commas between columns, points in numbers") from None
-    absent = [name for name in ["id", "month", *columns_read(run)] if name not in table]
+        raise ValueError(f"{shown(path)} needs commas between columns, points in numbers") from None
+    absent = [name for name in ["id", "month", *columns] if name not in table]
     if absent:
-        raise ValueError(f"{shown(run.forcing)} has no column {', '.join(absent)}")
-    table = table[table["id"] == reservoir_id].astype(dict.fromkeys(columns_read(run), float))
+        raise ValueError(f"{shown(path)} has no column {', '.join(absent)}")
+    table = table[table["id"] == reservoir_id].astype(dict.fromkeys(columns, float))
     if table.empty:
-        raise ValueError(f"{shown(run.forcing)} has no row with the id {reservoir_id}")
+        raise ValueError(f"{shown(path)} has no row with the id {reservoir_id}")
     months = pd.to_datetime(table["month"], format="%Y-%m", errors="coerce")
     if months.isna().any() or months.duplicated().any():
-        raise ValueError(f"{shown(run.forcing)}: the column month needs every month once, written 2018-01")
-    return table.set_index(months)[columns_read(run)]
+        raise ValueError(f"{shown(path)}: the column month needs every month once, written 2018-01")
+    return table.set_index(months)[columns]

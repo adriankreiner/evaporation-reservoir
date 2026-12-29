@@ -95,14 +95,19 @@ def run_settings(settings: Settings, run: Run) -> dict[str, object]:
     model, values = MODELS[run.model], asdict(settings)
     return {
         "model": run.model,
-        "depth": run.depth_used,
-        "forcing": {"path": shown(run.forcing), "md5": file_md5(run.forcing)} if run.forcing else None,
+        "depth": path_and_md5(run.depth) if isinstance(run.depth, Path) else run.depth_used,
+        "forcing": path_and_md5(run.forcing) if run.forcing else None,
         "period": values["period"],
         "warm_up_months": settings.warm_up_months if model.heat_storage else 0,
         "water": values["water"] if model.heat_storage else {},
         "parameters": {name: values["parameters"][name] for name in model.parameters},
         **{name: values[name] for name in sources_needed(run) if name in values},  # ERA5 has no settings
     }
+
+
+def path_and_md5(path: Path) -> dict[str, str]:
+    """A table of the user as the record of a run names it."""
+    return {"path": shown(path), "md5": file_md5(path)}
 
 
 def write_run(
@@ -266,13 +271,13 @@ def read_runs(settings: Settings) -> tuple[list[dict[str, object]], list[RunTabl
 
 def runs_row(record: dict, n_months: int) -> dict[str, object]:
     """The row of runs.csv from the content of a run.yaml and the number of months of its results."""
-    code = record["code"]
+    code, depth = record["code"], record["settings"]["depth"]
     return {
         "label": record["reservoir"]["label"],
         "id": record["reservoir"]["id"],
         "run_id": record["run_id"],
         "model": record["settings"]["model"],
-        "depth": record["settings"]["depth"],
+        "depth": depth["path"] if isinstance(depth, dict) else depth,  # of a table of the user, its path
         "forcing": ", ".join(record.get("forcing", ())),
         "months": n_months,
         "failed": record.get("failed", ""),

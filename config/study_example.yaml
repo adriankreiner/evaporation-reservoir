@@ -40,4 +40,5 @@ evaporation:                          # the results are in output/evaporation/ a
     - {model: lem}                    # Lake Evaporation Model
     - {model: ltem}                   # Lake Temperature and Evaporation Model
     # - {model: ltem, depth: 30}      # with a mean depth of 30 m in place of that of the reservoir passport
+    # - {model: ltem, depth: data/my_depth.csv}   # with a depth table of your own: columns id, month, depth_m
     # - {model: lem, forcing: data/my_forcing.csv}   # with a forcing table of your own

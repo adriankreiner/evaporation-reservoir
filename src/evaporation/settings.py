@@ -24,7 +24,7 @@ from common.config import (
     merged,
     study,
 )
-from common.files import resolve
+from common.files import resolve, shown
 from common.reservoirs import reservoir_label
 from evaporation.models.inputs import Parameters
 from evaporation.models.ltem import SATELLITE
@@ -130,21 +130,24 @@ class Run:
 
     run_id: str
     model: str
-    depth: float | None = None  # m, in every month; None: the depth of the reservoir passport
+    depth: float | Path | None = None  # m, or a table of the user by month; None: the reservoir passport
     forcing: Path | None = None  # a table of the user in the form of forcing.csv; None: the downloads
 
     @property
     def depth_used(self) -> str | None:
-        """The depth that the model reads, in words: reservoir passport, or that of the line (30 m). None
-        where it reads no depth."""
+        """The depth that the model reads, in words: reservoir passport, that of the line (30 m), or the table
+        of the user. None where it reads no depth."""
+        if isinstance(self.depth, Path):
+            return shown(self.depth)
         if self.depth is not None:
             return f"{self.depth:g} m"
         return "reservoir passport" if MODELS[self.model].heat_storage else None
 
 
 def run_of_line(line: object) -> Run:
-    """The run of a line {model: ltem, depth: <m>, forcing: <file>, name: <id>}, of which only the model is
-    needed. Without a name the id follows from the line: ltem-depth-30m, lem-forcing-station."""
+    """The run of a line {model: ltem, depth: <m or file>, forcing: <file>, name: <id>}, of which only the
+    model is needed. Without a name the id follows from the line: ltem-depth-30m, ltem-depth-my_depth,
+    lem-forcing-station."""
     if not isinstance(line, dict) or str(line.get("model")) not in MODELS or set(line) - RUN_KEYS:
         raise ValueError(f"{line!r}: expected a model of {list(MODELS)} and keys of {sorted(RUN_KEYS)}")
     model, depth, forcing = line["model"], line.get("depth"), line.get("forcing")
@@ -152,8 +155,12 @@ def run_of_line(line: object) -> Run:
     if depth is not None:
         if not MODELS[model].heat_storage:
             raise ValueError(f"{line!r}: {model} reads no depth")
-        check_number(depth, Positive, "depth")
-        run_id += f"-depth-{depth:g}m"
+        if isinstance(depth, str):  # a table of the user
+            depth = resolve(depth)
+            run_id += f"-depth-{depth.stem}"
+        else:
+            check_number(depth, Positive, "depth")
+            run_id += f"-depth-{depth:g}m"
     if forcing is not None:
         forcing = resolve(str(forcing))
         run_id += f"-forcing-{forcing.stem}"

@@ -4,7 +4,7 @@ area, level, mean depth and fetch.
 The reservoir passport gives the water area of every month and the hypsometry, water area and volume against
 the level, from the lowest level it observed upward. Below that level the hypsometry goes on to the bed
 (with_bed), so that every month has a level and a mean depth that agree with its water area. A run can take
-one depth for all months in place of this one.
+a depth of its own in place of this one: one for all months, or one for each.
 
 The fetch is the length of open water along the wind, for the wind function of the models: the water area of
 the month over the width of the water across the wind, the distance between the two lines along the wind that
@@ -23,6 +23,7 @@ from rasterio.transform import Affine
 from common.passport import monthly_table, passport_file, require
 from common.rasters import read_band
 from common.reservoirs import CRS, Reservoir
+from evaporation.models.inputs import Monthly
 from evaporation.models.penman_equation import MAX_FETCH_M
 from evaporation.settings import Settings
 
@@ -30,7 +31,7 @@ TREND_M = 10.0  # the lowest part of the hypsometry, whose trend goes on to the 
 MIN_BED_M = 1.0  # least depth of the bed below the lowest level for this trend
 
 
-def water_body(settings: Settings, reservoir: Reservoir, depth: float | None = None) -> pd.DataFrame:
+def water_body(settings: Settings, reservoir: Reservoir, depth: Monthly | None = None) -> pd.DataFrame:
     """The water body in every month of the reservoir passport, one row per month:
 
     area_km2            water area; a month without scenes is interpolated in time
@@ -60,7 +61,7 @@ def water_body(settings: Settings, reservoir: Reservoir, depth: float | None = N
         table.loc[wet, "depth_source"] = "reservoir passport"
         table[measured] = monthly[measured].reindex(table.index)
     if depth is not None:
-        table.loc[wet, "depth_m"], table.loc[wet, "depth_source"] = float(depth), "run"
+        table.loc[wet, "depth_m"], table.loc[wet, "depth_source"] = depth, "run"  # a series goes by its month
         table.loc[wet, "level_m"], table.loc[wet, "above_hypsometry"] = np.nan, False
     return table
 

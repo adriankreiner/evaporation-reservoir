@@ -118,6 +118,7 @@ Each line under `runs` in the study file is one run:
 |---|---|---|
 | `{model: ltem}` | depth of each month from the reservoir passport (dynamic) | `ltem` |
 | `{model: ltem, depth: 30}` | mean depth of 30 m in every month (static) | `ltem-depth-30m` |
+| `{model: ltem, depth: data/my_depth.csv}` | mean depth of each month from your own table: columns `id`, `month` (such as `2018-01`) and `depth_m`, also for the 24 months before the period | `ltem-depth-my_depth` |
 | `{model: lem, forcing: data/my_forcing.csv}` | [your own forcing table](#your-own-forcing-table) in place of the downloaded data | `lem-forcing-my_forcing` |
 
 All other settings are in [defaults_evaporation.yaml](defaults_evaporation.yaml). To change one for your study, repeat
