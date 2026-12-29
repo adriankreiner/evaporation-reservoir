@@ -1,8 +1,5 @@
 # Data
 
-The two commands save their downloads and working files in this folder, and the results in `output/`. Only this file and
-the polygon of the example are in git.
-
 | Data | Source | Licence | Read by |
 |---|---|---|---|
 | Polygon of Al Massira (`al_massira.geojson`, in git) | Global Dam Watch v1.0, GDW_ID 1642 (Lehner et al. 2024, https://doi.org/10.1038/s41597-024-03752-9) | CC BY 4.0 | both modules |
