@@ -6,12 +6,12 @@
 
 reservoirs:                           # your polygon file; `reservoir-passport --list` prints its reservoirs
   file: data/al_massira.geojson       # GeoPackage, shapefile or GeoJSON, in any coordinate system
-  id_field: GDW_ID                    # column with the id of each reservoir, a whole number (not a GeoPackage's `fid`)
+  id_field: GDW_ID                    # column with the id of each reservoir, integer (not a GeoPackage's `fid`)
   label: gdw                          # a short name for this file: the folders are named gdw1642
-  ids: [1642]                         # the reservoirs of a command that names none
-  # Leave out what your file does not have.
-  name_fields: [DAM_NAME]             # name of the reservoir; of several columns the first one that is filled
-  area_field: AREA_SKM                # area in km²; without it the area of the polygon
+  ids: [1642]                         # reservoir id: mulitple [1642, 1616] or none for all       
+  # OPTIONAL
+  name_fields: [DAM_NAME]             # name of the reservoir
+  area_field: AREA_SKM                # area in km²; if none area polygon 
   elevation_field: ELEV_MASL          # elevation of the water surface in m above sea level; without it that of the terrain model
   dam_height_field: DAM_HGT_M         # height of the dam in m; without it the depth of `lem` and `ltem` is too small
   dam_year_field: YEAR_DAM            # year the dam was finished; the bathymetry takes only the years after it
